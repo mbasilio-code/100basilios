@@ -161,7 +161,7 @@ function lead(){const mx=Math.max(...S.scores),w=[0,1,2,3].filter(t=>S.scores[t]
 let bAt=0,bId='';
 function extras(){const x=item(),r=S.view==='show'&&x.t==='r'&&S.phase!=='intro',fiesta=S.view!=='show'||S.phase==='intro';$('chip').hidden=!r;if(r)set($('chip'),`Ronda ${num(S.idx)} de ${tot()}${x.m>1?` · <em>vale ${['','','doble','triple'][x.m]}</em>`:''}`);
  $('flk').hidden=!fiesta;$('lights').hidden=!fiesta||S.view==='podium';
- const k=[S.view,S.idx,S.phase==='intro',S.phase==='ready'||x.t==='m'&&S.k].join();if(extras.k!==k){if(extras.k){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}extras.k=k}}
+ const k=[S.view,S.idx,S.phase==='intro',S.phase==='ready'||x.t==='m'&&S.k].join();if(extras.k!==k){if(extras.k){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');clearTimeout(extras.t);extras.t=setTimeout(()=>w.classList.remove('go'),950)}extras.k=k}}
 function stage(){
  const st=$('stage'),x=item();
  if(S.view==='lobby')return set(st,`<div class="lob"><div><div class="logo"><span>100</span><span>Basilios</span><span>dijeron</span></div>${code?`<div class="qr">${qr()}<div><b class="f">Conductor:</b><br>escanea con tu celular<br>Código: <b class="f" style="color:var(--c3)">${code.slice(0,5)} ${code.slice(5)}</b></div></div>`:''}</div><div class="cast">${C.teams.map((n,t)=>`<div>${spr(t)}${h(n)}</div>`).join('')}</div></div>`);

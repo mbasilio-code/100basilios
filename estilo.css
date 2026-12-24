@@ -57,17 +57,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 .bd{display:grid;gap:calc(var(--u)*1.100)}
 .bd h2{min-height:1.05em}
 .bd .row{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*1.500);flex-wrap:wrap;min-height:calc(var(--u)*5)}
-.tiles{display:grid;gap:calc(var(--u)*.8);width:min(100%,calc(var(--u)*72));margin:0 auto;perspective:1200px}
-.tile{position:relative;height:calc(var(--u)*4.900);transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,1.5,.5,1)}
-.tile.open{transform:rotateX(180deg)}
-.tile>div{position:absolute;top:0;right:0;bottom:0;left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--u)*.9);display:flex;align-items:center;justify-content:center;font:400 calc(var(--u)*3.400)/1 "Lilita One",Nunito,sans-serif}
+.tiles{display:grid;gap:calc(var(--u)*.8);width:min(100%,calc(var(--u)*72));margin:0 auto}
+.tile{position:relative;height:calc(var(--u)*4.900)}
+/* giro en 2D: en algunas teles el giro en 3D dejaba la tarjeta a medio dibujar */
+.tile.open{animation:gira .5s ease-out}
+@keyframes gira{0%{transform:scaleY(1)}38%{transform:scaleY(0)}72%{transform:scaleY(1.090)}100%{transform:scaleY(1)}}
+.tile>div{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:calc(var(--u)*.9);display:flex;align-items:center;justify-content:center;font:400 calc(var(--u)*3.400)/1 "Lilita One",Nunito,sans-serif;transition:visibility 0s .19s}
 .tile .a{background:var(--deep);box-shadow:inset 0 calc(var(--u)*-.5) 0 #3f0534}
 .tile .a i{font-style:normal;background:var(--c3);color:var(--ink);width:1.500em;height:1.300em;display:grid;place-items:center;border-radius:.35em}
-.tile .b{transform:rotateX(180deg);background:var(--paper);color:var(--ink);justify-content:space-between;padding-left:1em;overflow:hidden;text-align:left}
-.tile .b b{align-self:stretch;display:grid;place-items:center;background:var(--c2);font-weight:400;min-width:2.600em}
+.tile .b{visibility:hidden;background:var(--paper);color:var(--ink);justify-content:space-between;padding-left:1em;text-align:left}
+.tile .b b{align-self:stretch;display:grid;place-items:center;background:var(--c2);font-weight:400;min-width:2.600em;border-radius:0 calc(var(--u)*.9) calc(var(--u)*.9) 0}
+.tile.open .a{visibility:hidden}.tile.open .b{visibility:visible}
 .tile.late .b b{background:#d9c6d5}
 .who{display:inline-flex;align-items:center;gap:.4em;background:var(--t);color:var(--ink);border-radius:.6em;padding:.1em .8em .1em .4em;font:400 calc(var(--u)*3.200)/1.1 "Lilita One",Nunito,sans-serif}
-.who svg{width:1.700em;height:1.800em}
+.who svg{width:1.850em;height:1.850em;background:#fff;border-radius:50%;padding:.16em}
 .xs{display:inline-flex;gap:.25em;font:400 calc(var(--u)*4)/1 "Lilita One",Nunito,sans-serif}
 .xs i{font-style:normal;color:#ffffff40}.xs i.on{color:#fff;background:var(--red);border-radius:.2em}
 .xs i{padding:.02em .2em}
@@ -106,10 +109,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 #strip{grid-row:3;display:grid;grid-template-columns:repeat(4,1fr);position:relative;z-index:2}
 #strip div{background:var(--t);color:var(--ink);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:calc(var(--u)*.7);padding:calc(var(--u)*.7) calc(var(--u)*1.200);height:calc(var(--u)*7.500);transition:transform .3s;position:relative}
 #strip div.turn{box-shadow:inset 0 0 0 calc(var(--u)*.5) #fff}
-#strip svg{width:calc(var(--u)*4.500);height:calc(var(--u)*4.900)}
-#strip span{font:400 calc(var(--u)*2.100)/1.05 "Lilita One",Nunito,sans-serif;overflow:hidden}
+#strip svg{width:calc(var(--u)*5.400);height:calc(var(--u)*5.400);background:#fff;border-radius:50%;padding:calc(var(--u)*.45)}
+#strip span{font:400 calc(var(--u)*2.050)/1.05 "Lilita One",Nunito,sans-serif;overflow:hidden}
 #strip b{font:400 calc(var(--u)*4.500)/1 "Lilita One",Nunito,sans-serif}
-#strip .cr{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*-2.200);width:calc(var(--u)*4);height:calc(var(--u)*2.700)}
+#strip .cr{background:none;padding:0;border-radius:0;position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*-2.200);width:calc(var(--u)*4);height:calc(var(--u)*2.700)}
 @media(max-aspect-ratio:1/1){#strip{grid-template-columns:1fr 1fr}}
 /* efectos */
 #over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6;pointer-events:none;display:grid;place-items:center;overflow:hidden}
@@ -158,7 +161,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 @keyframes cld{from{transform:translateX(-4%)}to{transform:translateX(4%) translateY(4%)}}
 .sad b{top:68%;font-size:calc(var(--u)*9);animation:wilt 3.200s both .2s}
 @keyframes wilt{0%{transform:translateY(-40%);opacity:0}20%{transform:none;opacity:1}60%{transform:rotate(0)}100%{transform:rotate(5deg) translateY(30%)}}
-.rays i{position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax;background:repeating-conic-gradient(var(--c3) 0 12deg,#ff8a1f 12deg 24deg);animation:ray 2.900s both linear}
+.rays i{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax;background:repeating-conic-gradient(var(--c3) 0 12deg,#ff8a1f 12deg 24deg);animation:ray 2.900s both linear}
 @keyframes ray{0%{transform:scale(0)}17%{transform:scale(0)}26%{transform:scale(1) rotate(8deg)}85%{transform:scale(1) rotate(50deg);opacity:1}100%{transform:scale(1) rotate(58deg);opacity:0}}
 .rays b{top:50%;margin-top:-.5em;font-size:calc(var(--u)*20);animation:slamin .45s .5s both cubic-bezier(.2,1.6,.4,1)}
 .night{background:#0d0f33e0}
@@ -184,6 +187,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 #cnt span{animation:slamin .4s cubic-bezier(.2,1.6,.4,1)}
 #wipe{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;display:grid;grid-template-rows:repeat(4,1fr);overflow:hidden}
 #wipe i{transform:translateX(130%) skewX(-20deg);width:120%;margin-left:-10%}
+#wipe:not(.go){display:none}
 #wipe.go i{animation:wp .62s cubic-bezier(.6,0,.4,1) both;animation-delay:calc(var(--i)*55ms)}
 @keyframes wp{0%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(-135%) skewX(-20deg)}}
 #lights{position:absolute;left:0;right:0;top:calc(var(--u)*4.600);height:calc(var(--u)*5);display:flex;justify-content:space-around;pointer-events:none}
@@ -200,7 +204,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
 .steps svg{display:block;height:calc(var(--u)*9);width:100%;margin-bottom:.5em}
 #fx{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #tvb{position:absolute;right:calc(var(--u)*1.500 + 0px);top:10px;z-index:9;display:flex;gap:8px;opacity:.55}
-#tvb:hover,#tvb:focus-within{opacity:1}#tv.idle #tvb:not(:focus-within){opacity:0}#tv.idle{cursor:none}
+#tvb:hover,#tvb:focus-within{opacity:1}#tv.idle #tvb{opacity:0;pointer-events:none}#tvb.llena #bFull{display:none}#tv.idle{cursor:none}
 #tvb button{background:var(--ink);border-radius:10px;padding:0 14px;height:44px;font-size:15px}
 #side{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);z-index:8;background:var(--ink);overflow:auto;padding-top:60px}
 
