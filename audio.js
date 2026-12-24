@@ -2,9 +2,9 @@
 let ac,mast,mus,sfx,mg,sg,tg,nz,clapB;
 const TG={carol:.5,vamp:.7,think:1.9,tense:1.6}; /* nivela las cuatro músicas entre sí */
 const gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to)g.connect(to);return g};
-function audio(ctx){
+function audioSint(ctx){
  if(ac&&!ctx){ac.resume();return}
- ac=ctx||new(window.AudioContext||window.webkitAudioContext)(TV?{latencyHint:'playback'}:{});const sr=ac.sampleRate;
+ const AC=window.AudioContext||window.webkitAudioContext;if(ctx)ac=ctx;else try{ac=new AC(TV?{sampleRate:32000}:{})}catch{ac=new AC()}const sr=ac.sampleRate;
  const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=5;c.attack.value=.004;c.release.value=.2;
  mast=gain(1,c);const lim=ac.createDynamicsCompressor();lim.threshold.value=-4;lim.ratio.value=20;lim.knee.value=2;lim.attack.value=.001;lim.release.value=.09;c.connect(lim).connect(gain(.86,ac.destination));
  mg=gain(1,mast);sg=gain(1,mast);tg=gain(1,mg);mus=gain(.8,tg);sfx=gain(1,sg);
@@ -19,7 +19,7 @@ function crowd(D,n,sr){
   for(let t=Math.random()*.55;t<stopAt;t+=1/rate*(.9+Math.random()*.2)){const e=amp*Math.min(1,.3+t/.6)*(t>D*.6?Math.max(0,1-(t-D*.6)/(D*.4)):1)*(.75+Math.random()*.25),i0=t*sr|0,len=Math.min(sr*.035|0,L.length-i0);let y1=0,y2=0;
    for(let i=0;i<len;i++){const x=i<sr*.004?(Math.random()*2-1)*(1-i/(sr*.004)):(Math.random()*2-1)*.12*Math.exp(-i/(sr*.007)),y=x+c1*y1-c2*y2;y2=y1;y1=y;const o=y*e*.2;L[i0+i]+=o*(1-pan*.75);Rr[i0+i]+=o*(.25+pan*.75)}}}
  let m=0;for(let i=0;i<L.length;i++)m=Math.max(m,Math.abs(L[i]),Math.abs(Rr[i]));for(let i=0;i<L.length;i++){L[i]*=.95/m;Rr[i]*=.95/m}return b}
-const level=()=>{if(!ac)return;const t=ac.currentTime;mast.gain.setTargetAtTime(S.mute?0:1,t,.04);mg.gain.setTargetAtTime(S.mon===0?0:(S.mvol??.7)**1.5*1.4,t,.08);sg.gain.setTargetAtTime((S.vol??.7)**1.5*1.4,t,.04)};
+const level=()=>{if(!ac)return;nivel();const t=ac.currentTime;mast.gain.setTargetAtTime(S.mute?0:1,t,.04);mg.gain.setTargetAtTime(S.mon===0?0:(S.mvol??.7)**1.5*1.4,t,.08);sg.gain.setTargetAtTime((S.vol??.7)**1.5*1.4,t,.04)};
 const hz=m=>440*2**((m-69)/12);
 /* o: nota base con envolvente, filtro, paneo y vibrato */
 function osc(m,t,d,o={}){const{ty='triangle',v=.3,bus=mus,to,a=.005,lp,lp1,det=0,pan=0,vib=0,sus=0,rel=.09,q=.7}=o;
@@ -67,7 +67,7 @@ const SCL=[0,2,4,5,7,9,11], third=m=>{let k=SCL.indexOf(m%12),o=Math.floor(m/12)
 const RT={C:48,F:53,G:55,Am:45,Dm:50,E:52},TR={C:[60,64,67],F:[60,65,69],G:[59,62,67],Am:[60,64,69],Dm:[62,65,69],E:[59,64,68]};
 let trk='',st=0,nt=0,song=0,lastSg=-1;
 const wanted=()=>{const x=item();if(role!=='tv')return'';if(S.t.on)return waiting()>0||left()<=0?'':'think';if(S.view==='show'){if(x.t==='r'&&(S.phase==='duel'||S.phase==='steal'))return'tense';if(x.t==='r'&&S.phase==='play'||x.t==='m'&&S.phase==='item')return'vamp';if(x.t==='q'&&S.phase==='ready')return'tense'}if(S.view==='podium'&&S.k===3)return'tense';return'carol'};
-function sched(){
+function schedSint(){
  if(ac?.state!=='running')return;const w=wanted(),g=S.sg||0;if(w!==trk||w==='carol'&&g!==lastSg&&lastSg>=0){trk=w;st=0;nt=ac.currentTime+.08;tg.gain.setTargetAtTime(TG[w]||1,ac.currentTime,.03);if(w==='carol')song=(song+1)%CAR.length}
  lastSg=g;if(!trk)return;if(nt<ac.currentTime-.3)nt=ac.currentTime+.05;
  while(nt<ac.currentTime+(TV?.4:.2)){nt+=TRK[trk](st++,nt)}}
@@ -102,7 +102,7 @@ const TRK={
 /* Efectos del juego */
 const duck=(t,d,v=.1)=>{const g=mus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(v,t,.04);g.setTargetAtTime(.8,t+d,.35)};
 const zoom=(t,d,v=.25)=>noise(t,d,500,v,{bus:sfx,to:5500,a:d*.7,q:.8});
-function snd(n,a){if(!ac||role!=='tv')return;const t=ac.currentTime+.03,o=(m,d,l,x={})=>osc(m,t+d,l,{bus:sfx,...x});
+function sndSint(n,a){if(!ac||role!=='tv')return;const t=ac.currentTime+.03,o=(m,d,l,x={})=>osc(m,t+d,l,{bus:sfx,...x});
  if(n==='amb'){SFX[a]?.(t);return}
  if(/strike|win|champ|buzz/.test(n))duck(t,{champ:4,win:2.4}[n]||1.1);
  if(n==='ding'){I.bell(84,t,1.1,.2);I.bell(88,t+.08,1.1,.18);I.bell(91,t+.16,1.6,.22);I.jing(t+.16,.12,sfx)}

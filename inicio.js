@@ -28,7 +28,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&!co
 $('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{$('bFull').textContent='Presiona F11'})};
 $('bSide').onclick=()=>{$('side').hidden=!$('side').hidden;render()};
 document.addEventListener('pointerdown',()=>{if(role==='tv')audio()});
-let idl;const awake=()=>{$('tv').classList.remove('idle');clearTimeout(idl);idl=setTimeout(()=>$('tv').classList.toggle('idle',$('side').hidden),4000)};document.addEventListener('pointermove',awake);awake();
+let idl;const awake=()=>{$('tv').classList.remove('idle');clearTimeout(idl);idl=setTimeout(()=>$('tv').classList.toggle('idle',$('side').hidden),3000)};let mx=-9,my=-9;
+/* la tele repite avisos del cursor aunque no se mueva: solo cuenta un movimiento real */
+document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-mx,e.clientY-my)<6)return;mx=e.clientX;my=e.clientY;awake()});awake();
+const llena=()=>$('tvb').classList.toggle('llena',!!document.fullscreenElement);document.addEventListener('fullscreenchange',llena);
+$('tvb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur();awake()});
 const boot=d=>{const s=d?.S||store('bas-s'),c=d?.C||store('bas-c');if(valid(s))S={...FRESH(),...s};if(validC(c))C=mig(c);if(S.fx)lastFx=S.fx.id;
  if(store('bas-role')==='tv')$('goTv').firstChild.textContent='Volver a la tele';
  bc?.postMessage({k:'hola'});const m=/^#control-(\w{10})$/.exec(location.hash);if(m){usar(m[1]);enter('ctl')}};
