@@ -97,6 +97,7 @@ const SUBTODOS=['Pasa uno por equipo al duelo','Pasa uno por equipo. Que no sea 
 const PICA={duelo:['El que pierda lava los trastes.','Abuelos, cuidado con la rodilla.','Se vale empujar, pero con cariño.','Manos listas, que esto no es misa.'],error:['Con esa respuesta ni el pavo se salva.','Eso no lo dijo ni el perico.','Ay, mijo… siéntate.','Se nota que ya entró el ponche.','La abuela está decepcionada.','¿Quién los dejó participar?'],robo:['Agarren sus carteras, que vienen a robar.','Aquí se acaban las amistades.','Familia sí, pero puntos son puntos.'],bien:['¡Se lucieron! Apláudanse solitos.','Guarden esa suerte para la lotería.','Eso, chiquititos, ¡así se hace!'],race:['No es humillación, es convivencia.','Lo importante es participar, dicen los que van perdiendo.','Todavía hay tiempo de hacer trampa… digo, de remontar.','El último lugar va juntando los platos.']};
 const COLA=['guarden la calma, que falta lo bueno','vayan juntando los platos','dicen que es estrategia','un ponchecito y remontan','los queremos igual','ahí la llevan… despacito'];
 const APODOS=['Los Recalentados','Puro Ponche','Los Tamaleros','Los Sin Pila','Los Meros Meros','Los de la Siesta','Team Chancla','Los Buñuelos','Los Romeritos','Las Jefas','Los Itacates','Los Tramposos','Los Cuñados','Los Golosos','Los Cohetones','Los Calladitos'];
+const CANCIONES=['Noche de paz','Navidad, Navidad','Café de olla','El salón','Sobremesa','Cajita de música'];
 const BASE_EQ=['Las Piñatas','Los Friolentos','Los Pinos','Las Campanas'];
 
 /* ---------- Armar un juego con el banco ---------- */

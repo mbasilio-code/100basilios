@@ -20,15 +20,15 @@ function abrir(url){
   ws.onmessage=e=>{s.buf=cat(s.buf,new Uint8Array(e.data));leer(s)};
   ws.onclose=()=>{s.ok=0;clearInterval(ping);pill();if(!s.fin){setTimeout(go,wait);wait=Math.min(15000,wait*1.6)}};ws.onerror=()=>{};
   s.listo=()=>{s.ok=1;wait=1500;ws.send(pkt(130,cat([0,1],str(topic+'+'),[0])));clearInterval(ping);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([192,0])),25000);
-   mandar('h',{de:ME,rol:role});if(role==='tv'){mandar('s',S,[s]);mandar('c',C,[s])}pill()}};go()}
+   mandar('h',{de:ME,rol:role,son:sonando});if(role==='tv'){mandar('s',S,[s]);mandar('c',C,[s])}pill()}};go()}
 function leer(s){for(;;){const b=s.buf;if(b.length<2)return;let i=1,n=0,m=1,d;do{if(i>=b.length)return;d=b[i++];n+=(d&127)*m;m*=128}while(d&128);if(b.length<i+n)return;
  const t=b[0]>>4,p=b.subarray(i,i+n);s.buf=b.slice(i+n);if(t===2&&p[1]===0)s.listo();if(t===3){const l=p[0]<<8|p[1];recibir(dec.decode(p.subarray(2,2+l)),p.slice(2+l))}}}
 async function recibir(t,b){
  if(!t.startsWith(topic)||b.length<29)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))))}catch{return}
  const k=t.slice(topic.length);if(k==='s'||k==='c'){take(k,o,k==='s'&&!recibir.ya);if(k==='s')recibir.ya=1;return}
- if(k==='h'&&o.de!==ME){if(o.rol==='tv'){vista=Date.now();pill()}else if(role==='tv'){mandar('s',S);mandar('c',C);mandar('h',{de:ME,rol:'tv'})}}}
+ if(k==='h'&&o.de!==ME){if(o.rol==='tv'){vista=Date.now();if(Number.isInteger(o.son)&&o.son!==sonando){sonando=o.son;render()}pill()}else if(role==='tv'){mandar('s',S);mandar('c',C);mandar('h',{de:ME,rol:'tv',son:sonando})}}}
 async function mandar(k,o,a=socks){if(!key)return;const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o))));
  const m=pkt(k==='h'?48:49,cat(str(topic+k),iv,ct));for(const s of a)if(s.ok&&s.ws.readyState===1)s.ws.send(m)}
-setInterval(()=>{if(role==='tv')mandar('h',{de:ME,rol:'tv'});pill()},4000);
+setInterval(()=>{if(role==='tv')mandar('h',{de:ME,rol:'tv',son:sonando});pill()},4000);
 const conectado=()=>socks.some(s=>s.ok), teleViva=()=>Date.now()-vista<11000;
 const qr=()=>{const q=qrcode(0,'M');q.addData(location.origin+location.pathname+(/dbg/.test(location.search)?'?dbg':'')+'#control-'+code);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+3} ${y+3}h1v1h-1z`;return`<svg viewBox="0 0 ${n+6} ${n+6}" shape-rendering="crispEdges"><path d="${d}" fill="#3b0633"/></svg>`};
