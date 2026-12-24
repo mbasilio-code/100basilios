@@ -13,7 +13,7 @@ const NT=()=>Math.max(2,Math.min(4,C.n||4)), EQ=()=>C.teams.slice(0,NT()), IX=()
 const di=(a,n)=>a[Math.abs(n|0)%a.length];
 
 /* ---------- Estado ---------- */
-const FRESH=()=>({rev:0,by:'',view:'lobby',idx:-1,phase:'intro',scores:[0,0,0,0],before:[0,0,0,0],open:[0,0,0,0,0],late:[0,0,0,0,0],strikes:0,turn:-1,out:[],pool:0,won:null,k:0,shown:0,order:[0,1,2,3],qi:0,qa:[],t:{id:0,dur:20,left:20,on:0},st:-1,tried:[],bo:0,bs:1,sg:0,auto:0,mon:1,mvol:.7,think:20,mute:0,vol:.75,fx:null});
+const FRESH=()=>({rev:0,by:'',view:'lobby',idx:-1,phase:'intro',scores:[0,0,0,0],before:[0,0,0,0],open:[0,0,0,0,0],late:[0,0,0,0,0],strikes:0,turn:-1,out:[],pool:0,won:null,k:0,shown:0,order:[0,1,2,3],qi:0,qa:[],t:{id:0,dur:20,left:20,on:0},st:-1,tried:[],bo:0,bs:1,sg:0,song:0,auto:0,mon:1,mvol:.7,think:20,mute:0,vol:.75,fx:null});
 /* contenido guardado con la versión anterior: se respeta lo editado y se agrega lo nuevo */
 const mig=c=>{if(c.v===5)return c;const o=JSON.parse(JSON.stringify(c)),d=JSON.parse(JSON.stringify(CONTENT));d.rev=o.rev;d.by=o.by;
  d.teams=d.teams.map((n,i)=>o.teams[i]&&!VIEJOS_EQ.includes(o.teams[i])?o.teams[i]:n);
@@ -31,7 +31,7 @@ const auto=()=>{if(S.auto&&S.phase==='play')start(S.think,S.think,2.5)};
 const go=i=>{Object.assign(S,{view:'show',idx:i,phase:'intro',before:[...S.scores],open:[0,0,0,0,0],late:[0,0,0,0,0],strikes:0,turn:-1,out:[],st:-1,tried:[],pool:0,won:null,k:0,shown:0,qi:0,qa:[]});stop();fx('intro')};
 const give=(t,p)=>{S.scores[t]+=p;S.won={t,p};fx('win',t)};
 const quickEnd=()=>{const p=S.qa.reduce((a,x)=>a+x.p,0)*2;stop();S.phase='res';give(S.order[S.k],p)};
-let pausaEn=0;const BR=15000;
+let pausaEn=0,sonando=0;const BR=15000;
 const A={
  lobby(){S.view='lobby';stop()}, rules(){S.view='rules';stop();fx('intro')},
  go(i){go(+i)}, begin(){const n=nextIdx(-1);go(n)},
@@ -63,13 +63,13 @@ const A={
  pod(){S.k++;fx(S.k>3?'champ':'ding');if(S.k===3)fx('roll')},
  pausa(){if(S.view==='break'){S.view=S.back||'lobby';S.bo+=1+Math.floor((Date.now()-(pausaEn||Date.now()))/BR)}else{S.back=S.view;S.view='break';pausaEn=Date.now();stop()}},
  norm(){if(S.view!=='show')return false;go(S.idx);S.fx=null},
- joke(){S.bo++}, song(){S.sg++}, mon(){S.mon=S.mon===0?1:0}, mvol(v){S.mvol=+v}, auto(){S.auto=S.auto?0:1},
+ joke(){S.bo++}, song(v){S.song=v===undefined||v===''?(sonando+1)%CANCIONES.length:+v;S.sg++;sonando=S.song}, mon(){S.mon=S.mon===0?1:0}, mvol(v){S.mvol=+v}, auto(){S.auto=S.auto?0:1},
  pts(v){const[t,d]=v.split(',').map(Number);S.scores[t]=Math.max(0,S.scores[t]+d)},
  sound(n){fx('amb',n)}, mute(){S.mute=S.mute?0:1}, vol(v){S.vol=+v}, think(v){S.think=+v},
- reset(){const{rev,mute,vol,mvol,mon,think,auto}=S;S={...FRESH(),rev,mute,vol,mvol,mon,think,auto,bs:1+Math.random()*1e6|0}}
+ reset(){const{rev,mute,vol,mvol,mon,think,auto,sg,song}=S;S={...FRESH(),rev,mute,vol,mvol,mon,think,auto,sg,song,bs:1+Math.random()*1e6|0}}
 };
 function act(n,v){
- if(n==='undo'){const p=hist.pop();if(!p)return;const r=S.rev;S={...p,rev:r,fx:null,mute:S.mute,vol:S.vol,mvol:S.mvol,mon:S.mon};S.t={...S.t,on:0,id:Date.now()}}
+ if(n==='undo'){const p=hist.pop();if(!p)return;const r=S.rev;S={...p,rev:r,fx:null,mute:S.mute,vol:S.vol,mvol:S.mvol,mon:S.mon,sg:S.sg,song:S.song};S.t={...S.t,on:0,id:Date.now()}}
  else{const p=copy(S);if(A[n](v)===false)return;if(!['sound','mute','vol','think','mvol','mon','song','joke','auto'].includes(n)){hist.push(p);if(hist.length>40)hist.shift()}}
  S.rev++;S.by=ME;push('s');render()
 }
@@ -209,7 +209,7 @@ function panel(onTv){
   if(S.view==='show'&&x.t==='r'&&(S.phase==='duel'&&S.turn>=0||S.phase==='play'||S.phase==='steal'))b+=B(S.phase==='play'?`X  Error ${S.strikes+1} de 3`:'X  Falló','strike','','bad');
   if(m)b+=B(h(m[0]),m[1],m[2]??'','main');
   b+='</div></div>';
-  b+=`<h3>Ambiente</h3><div class="amb">${AMB.map((z,i)=>B(z[1],'sound',z[0],'k'+i%4)).join('')}</div><div class="g3 sec">${B(S.view==='break'?'Seguir jugando':'Pausa con chistes','pausa')}${S.view==='break'?B('Siguiente','joke'):B('Otra canción','song')}${B(S.mon===0?'Poner música':'Quitar música','mon')}</div>${B(S.mute?'Activar todo el sonido':'Silenciar todo','mute')}`}
+  b+=`<h3>Ambiente</h3><div class="amb">${AMB.map((z,i)=>B(z[1],'sound',z[0],'k'+i%4)).join('')}</div><div class="g3 sec">${B(S.view==='break'?'Seguir jugando':'Pausa con chistes','pausa')}${S.view==='break'?B('Siguiente','joke'):B('Otra canción','song')}${B(S.mon===0?'Poner música':'Quitar música','mon')}</div>${B(S.mute?'Activar todo el sonido':'Silenciar todo','mute')}<h3>Música de fondo</h3><div class="g2">${CANCIONES.map((n,i)=>B(h(n),'song',i,i===sonando?'sel':'')).join('')}</div>`}
  if(tab==='programa')b+=`<h2>Ir a cualquier parte</h2><div class="li">${B('Bienvenida','lobby','',S.view==='lobby'?'on':'')}${B('Cómo se juega','rules','',S.view==='rules'?'on':'')}${B('Cómo vamos (puntos)','race','',S.view==='race'?'on':'')}${C.show.map((x,i)=>`<div>${B(`<span>${x.off?h(x.t==='r'?x.q:x.name):h(label(i))+(x.t==='r'?': '+h(x.q):'')}</span><span>${x.t==='r'?(x.kids?'Niñas ':'')+'×'+x.m:x.t==='q'?'Final':'Reto'}</span>`,'go',i,S.view==='show'&&S.idx===i?'on':x.off?'off':'')}<button data-l="off" data-v="${i}">${x.off?'Poner':'Saltar'}</button></div>`).join('')}${B('Podio final','podium','',S.view==='podium'?'on':'')}</div><p style="margin:0">¿Poco tiempo? Toca Saltar en lo que quieras quitar. ¿Más fiesta? Toca Poner en Lengua de trapo.</p><button data-l="baraja">${armed===2?'Toca otra vez: cambian todas las preguntas':'Barajar: poner preguntas y retos nuevos'}</button>`;
  if(tab==='puntos')b+=`<h2>Ajustar puntos</h2>${EQ().map((n,t)=>`<div class="pts"><span>${h(n)}: <b>${S.scores[t]}</b></span>${[-10,-2,2,10].map(d=>B((d>0?'+':'−')+Math.abs(d),'pts',t+','+d)).join('')}</div>`).join('')}<h3>Tiempo para pensar</h3><div class="g3">${[10,20,30].map(s=>B(s+' segundos','think',s,S.think===s?'sel':'')).join('')}</div>${B(S.auto?'Reloj automático: encendido':'Reloj automático: apagado','auto','',S.auto?'sel':'')}<p style="margin:0">Encendido, el reloj arranca solo en cada turno.</p><h3>Volumen de la música</h3><input type="range" id="mvol" min="0" max="1" step=".05" value="${S.mvol}" aria-label="Volumen de la música"><h3>Volumen de los efectos</h3><input type="range" id="vol" min="0" max="1" step=".05" value="${S.vol}" aria-label="Volumen de los efectos"><h3>Partida nueva</h3><button data-l="reset">${armed===1?'Toca otra vez: puntos en cero y preguntas nuevas':'Empezar otra partida'}</button><p style="margin:0">Borra los puntos y pone preguntas que no han salido.</p>`;
  if(tab==='editar')b+=editor();
